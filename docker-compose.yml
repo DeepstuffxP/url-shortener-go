@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 5432
+      POSTGRES_DB: urlshortener
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:latest
+    ports:
+      - "6379:6379"
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - DATABASE_URL=postgres://postgres:5432@postgres:5432/urlshortener?sslmode=disable
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=change-this-in-production
+    depends_on:
+      - postgres
+      - redis
+
+volumes:
+  postgres_data:
